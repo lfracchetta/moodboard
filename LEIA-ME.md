@@ -4,32 +4,40 @@
 
 | Arquivo | Para que serve | Precisa editar? |
 |---|---|---|
-| `fotos.js` | Título, subtítulo e lista de imagens | **Sim, só este** |
-| `imagens/` | Onde você coloca os seus arquivos de imagem | Sim (coloque as fotos aqui) |
+| `fotos.js` | Textos da página e lista de imagens | Pelo `/admin` |
+| `imagens/` | Arquivos de imagem | Pelo `/admin` |
+| `admin/` | Área de administração (`/admin`) | Não |
+| `api/` | Login com GitHub e gravação no repositório | Não |
 | `index.html`, `style.css`, `script.js` | Estrutura, visual e animações | Não |
 
 Recursos: grade em mosaico (masonry), animação ao rolar, zoom ao passar o mouse, filtros por categoria, botão de embaralhar, 3 tamanhos de grade, tema claro/escuro, visualização ampliada (com setas do teclado e deslizar no celular).
 
 ---
 
-## 1. Colocar as suas imagens
+## 1. Adicionar imagens e editar textos (pelo /admin)
 
-1. Copie as suas fotos para a pasta `imagens/`.
-   - Use nomes simples, sem espaços nem acentos: `praia-01.jpg`, `textura-linho.jpg`.
-   - Formatos: `.jpg`, `.png`, `.webp`, `.gif`.
-   - Dica: reduza cada imagem para cerca de 1600 px no lado maior (por exemplo no site squoosh.app). O site fica bem mais rápido.
-2. Abra o `fotos.js` e troque a lista de exemplo pelas suas imagens:
+1. Abra `https://SEU-SITE.vercel.app/admin` e clique em **Entrar com GitHub**. Só as contas listadas em `ADMIN_USERS` (hoje: `lfracchetta`) conseguem entrar.
+2. **Adicionar imagens:** arraste as fotos para a área tracejada. Elas são reduzidas para no máximo 1600 px, ganham um nome simples e entram no topo do mural.
+3. **Categorias (opcional):** escreva no campo de cada imagem, separando por vírgula. Elas viram os botões de filtro do site.
+4. **Ordem e remoção:** use ↑ ↓ para mudar a ordem e ✕ para remover (↺ desfaz).
+5. **Textos do site:** título, subtítulo, botões, contador e rodapé ficam no fim da página.
+6. Clique em **Salvar e publicar**. A mudança vira um commit no GitHub e a Vercel publica sozinha em cerca de 1 minuto.
 
-```js
-imagens: [
-  { src: "imagens/praia-01.jpg",      titulo: "Fim de tarde", tags: ["natureza"] },
-  { src: "imagens/textura-linho.jpg", titulo: "Linho cru",    tags: ["texturas", "cores"] },
-],
-```
+### Configuração do login (feita uma vez)
 
-- Cada linha termina com vírgula.
-- `tags` cria os botões de filtro automaticamente. Se não quiser filtros, apague o `tags` de todas as linhas.
-- O nome no `src` precisa ser **idêntico** ao do arquivo, inclusive maiúsculas e minúsculas (`Foto.JPG` ≠ `foto.jpg`).
+Na Vercel, em **Settings → Environment Variables**, o projeto precisa de:
+
+| Variável | Valor |
+|---|---|
+| `GITHUB_CLIENT_ID` | Client ID do OAuth App do GitHub |
+| `GITHUB_CLIENT_SECRET` | Client secret do mesmo OAuth App |
+| `ADMIN_USERS` | Opcional. Contas autorizadas, separadas por vírgula (padrão: `lfracchetta`) |
+
+O OAuth App é criado em GitHub → Settings → Developer settings → OAuth Apps, com **Authorization callback URL** = `https://SEU-SITE.vercel.app/api/callback`. Depois de salvar as variáveis, faça um **Redeploy**.
+
+### Editar à mão (opcional)
+
+O `fotos.js` está em formato JSON: aspas duplas em tudo e vírgula entre os itens (mas não depois do último). Cada imagem é `{"src":"imagens/nome.jpg","tags":["categoria"]}`; `tags` é opcional.
 
 ## 2. Ver no seu computador
 

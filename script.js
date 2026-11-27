@@ -1,16 +1,30 @@
 (() => {
-  const dados = window.MOODBOARD || MOODBOARD;
+  const dados = window.MOODBOARD;
+  const textos = Object.assign({
+    titulo: "Moodboard", subtitulo: "", descricao: "",
+    botaoEmbaralhar: "↻ Embaralhar", botaoGrade: "▦ Grade", botaoTema: "◐ Tema",
+    filtroTodas: "todas", contador: "{n} imagens", rodape: "",
+  }, dados.textos || {});
   const mural = document.getElementById("mural");
   const filtros = document.getElementById("filtros");
   let imagens = [...dados.imagens];
   let filtroAtual = "todas";
 
   // ---------- Textos ----------
-  const [primeira, ...resto] = dados.titulo.split(" ");
-  document.getElementById("titulo").innerHTML =
-    resto.length ? `${primeira} <em>${resto.join(" ")}</em>` : `<em>${primeira}</em>`;
-  document.getElementById("subtitulo").textContent = dados.subtitulo || "";
-  document.title = dados.titulo;
+  const h1 = document.getElementById("titulo");
+  const [primeira, ...resto] = textos.titulo.trim().split(/\s+/);
+  const em = document.createElement("em");
+  h1.textContent = "";
+  if (resto.length) { h1.append(primeira + " "); em.textContent = resto.join(" "); }
+  else { em.textContent = primeira; }
+  h1.append(em);
+  document.getElementById("subtitulo").textContent = textos.subtitulo;
+  document.title = textos.titulo;
+  if (textos.descricao) document.querySelector('meta[name="description"]').setAttribute("content", textos.descricao);
+  document.getElementById("embaralhar").textContent = textos.botaoEmbaralhar;
+  document.getElementById("densidade").textContent = textos.botaoGrade;
+  document.getElementById("tema").textContent = textos.botaoTema;
+  document.getElementById("rodape-texto").textContent = textos.rodape;
 
   // ---------- Animação de entrada ao rolar ----------
   const observador = new IntersectionObserver((entradas) => {
@@ -30,9 +44,9 @@
       fig.className = "item";
       fig.dataset.tags = (img.tags || []).join(" ");
       fig.style.transitionDelay = `${(i % 6) * 60}ms`;
-      fig.innerHTML = `
-        <img src="${img.src}" alt="${img.titulo || ""}" loading="lazy" />
-        ${img.titulo ? `<figcaption>${img.titulo}</figcaption>` : ""}`;
+      const el = document.createElement("img");
+      el.src = img.src; el.alt = ""; el.loading = "lazy";
+      fig.appendChild(el);
       fig.addEventListener("click", () => abrir(img));
       mural.appendChild(fig);
       observador.observe(fig);
@@ -46,7 +60,7 @@
     tags.forEach((t) => {
       const b = document.createElement("button");
       b.className = "botao" + (t === "todas" ? " ativo" : "");
-      b.textContent = t;
+      b.textContent = t === "todas" ? textos.filtroTodas : t;
       b.onclick = () => {
         filtroAtual = t;
         filtros.querySelectorAll(".botao").forEach((x) => x.classList.toggle("ativo", x === b));
@@ -63,7 +77,7 @@
       el.classList.toggle("oculto", !mostra);
       if (mostra) n++;
     });
-    document.getElementById("contador").textContent = `${n} imagens`;
+    document.getElementById("contador").textContent = textos.contador.replace("{n}", n);
   }
 
   // ---------- Botões ----------
@@ -89,7 +103,6 @@
   // ---------- Lightbox ----------
   const lb = document.getElementById("lightbox");
   const lbImg = document.getElementById("lb-img");
-  const lbLeg = document.getElementById("lb-legenda");
   let atual = 0;
 
   const visiveis = () => imagens.filter(
@@ -105,8 +118,6 @@
   function mostrar() {
     const img = visiveis()[atual];
     lbImg.src = img.src;
-    lbImg.alt = img.titulo || "";
-    lbLeg.textContent = img.titulo || "";
     lbImg.style.animation = "none"; lbImg.offsetHeight; lbImg.style.animation = "";
   }
   function passo(n) {

@@ -88,16 +88,6 @@ body {
 .item:hover img { transform: scale(1.06); }
 .mural:hover .item:not(:hover) img { filter: saturate(.6) brightness(.85); }
 
-.item figcaption {
-  position: absolute; inset: auto 0 0 0;
-  padding: 40px 14px 12px;
-  background: linear-gradient(transparent, rgba(0,0,0,.65));
-  color: #fff; font-family: "Fraunces", serif; font-style: italic; font-size: 17px;
-  opacity: 0; transform: translateY(10px);
-  transition: opacity .35s, transform .35s;
-}
-.item:hover figcaption { opacity: 1; transform: none; }
-
 /* ---------- Lightbox ---------- */
 .lightbox {
   position: fixed; inset: 0; z-index: 50;
@@ -108,12 +98,8 @@ body {
 .lightbox[hidden] { display: none; }
 .lightbox figure { max-width: 90vw; max-height: 88vh; text-align: center; }
 .lightbox img {
-  max-width: 90vw; max-height: 80vh; object-fit: contain; border-radius: 4px;
+  max-width: 90vw; max-height: 86vh; object-fit: contain; border-radius: 4px;
   animation: zoom .4s cubic-bezier(.2,.7,.2,1);
-}
-.lightbox figcaption {
-  color: #eee; margin-top: 14px;
-  font-family: "Fraunces", serif; font-style: italic; font-size: 20px;
 }
 .lightbox button {
   position: absolute; background: none; border: 0; color: #fff;
@@ -128,7 +114,8 @@ body {
 @keyframes aparecer { from { opacity: 0; } }
 @keyframes zoom { from { transform: scale(.92); opacity: 0; } }
 
-.rodape { text-align: center; color: var(--suave); font-size: 13px; padding: 0 0 40px; }
+.rodape { text-align: center; color: var(--suave); font-size: 13px; padding: 0 16px 40px; }
+.rodape p:not(:empty) { margin-bottom: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
