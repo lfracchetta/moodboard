@@ -7,7 +7,7 @@
 window.MOODBOARD = {
   "textos": {
     "titulo": "moodboard",
-    "subtitulo": "Leitores, marcas, frases e edições que inspiram a nossa comunicação",
+    "subtitulo": "",
     "descricao": "Moodboard de referências visuais",
     "botaoEmbaralhar": "↻ Embaralhar",
     "botaoGrade": "▦ Grade",
