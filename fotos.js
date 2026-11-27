@@ -63,6 +63,7 @@ window.MOODBOARD = {
     {"src":"imagens/mensagem-cheios-de-vida.jpg","tags":["leitores"]},
     {"src":"imagens/frase-seth-godin.jpg","tags":["frases","marketing"]},
     {"src":"imagens/comentario-amo-essa-editora.jpg","tags":["leitores"]},
-    {"src":"imagens/lapis-frases-nypl.jpg","tags":["edições","frases"]}
+    {"src":"imagens/lapis-frases-nypl.jpg","tags":["edições","frases"]},
+    {"src":"imagens/frase-planilha-fun.jpg","tags":["frases"]}
   ]
 };
