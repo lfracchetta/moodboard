@@ -6,7 +6,7 @@
    ========================================================= */
 window.MOODBOARD = {
   "textos": {
-    "titulo": "Moodboard editorial",
+    "titulo": "moodboard",
     "subtitulo": "Leitores, marcas, frases e edições que inspiram a nossa comunicação",
     "descricao": "Moodboard de referências visuais",
     "botaoEmbaralhar": "↻ Embaralhar",
