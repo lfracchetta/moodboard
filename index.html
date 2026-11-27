@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Moodboard</title>
+  <meta name="description" content="Moodboard de referências visuais" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topo">
+    <div class="topo__texto">
+      <h1 id="titulo">Moodboard</h1>
+      <p id="subtitulo"></p>
+    </div>
+    <div class="topo__acoes">
+      <button class="botao" id="embaralhar" title="Embaralhar imagens">↻ Embaralhar</button>
+      <button class="botao" id="densidade" title="Mudar tamanho da grade">▦ Grade</button>
+      <button class="botao" id="tema" title="Claro / escuro">◐ Tema</button>
+    </div>
+  </header>
+
+  <nav class="filtros" id="filtros" aria-label="Filtrar por categoria"></nav>
+
+  <main class="mural" id="mural"></main>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox__fechar" id="lb-fechar" aria-label="Fechar">✕</button>
+    <button class="lightbox__nav lightbox__nav--ant" id="lb-ant" aria-label="Anterior">‹</button>
+    <figure>
+      <img id="lb-img" alt="" />
+      <figcaption id="lb-legenda"></figcaption>
+    </figure>
+    <button class="lightbox__nav lightbox__nav--prox" id="lb-prox" aria-label="Próxima">›</button>
+  </div>
+
+  <footer class="rodape"><span id="contador"></span></footer>
+
+  <script src="fotos.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
