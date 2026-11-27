@@ -36,7 +36,7 @@ body {
   font-family: "Fraunces", serif; font-weight: 300;
   font-size: clamp(48px, 10vw, 132px); line-height: .9; letter-spacing: -.03em;
 }
-.topo h1 em { font-style: italic; color: var(--destaque); }
+.topo h1 em { font-style: normal; color: var(--destaque); }
 .topo p { margin-top: 12px; color: var(--suave); font-size: 15px; }
 .topo p:empty { display: none; }
 .topo__acoes { display: flex; gap: 8px; }
