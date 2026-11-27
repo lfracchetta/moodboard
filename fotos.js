@@ -18,6 +18,7 @@ window.MOODBOARD = {
   },
   "imagens": [
     {"src":"imagens/reuniao-base-tag.jpg","tags":["bastidores"]},
+    {"src":"imagens/tweet-editora-fa.jpg","tags":["leitores"]},
     {"src":"imagens/frase-entregar-se-a-leitura.jpg","tags":["frases"]},
     {"src":"imagens/marcadores-ilustrados.jpg","tags":["edições","arte"]},
     {"src":"imagens/tweet-grande-gatsby.jpg","tags":["leitores"]},
@@ -61,7 +62,6 @@ window.MOODBOARD = {
     {"src":"imagens/comentario-videos-em-sala.jpg","tags":["leitores"]},
     {"src":"imagens/mensagem-cheios-de-vida.jpg","tags":["leitores"]},
     {"src":"imagens/frase-seth-godin.jpg","tags":["frases","marketing"]},
-    {"src":"imagens/comentario-amo-essa-editora.jpg","tags":["leitores"]},
-    {"src":"imagens/tweet-editora-fa.jpg","tags":["leitores"]}
+    {"src":"imagens/comentario-amo-essa-editora.jpg","tags":["leitores"]}
   ]
 };
