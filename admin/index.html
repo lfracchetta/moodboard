@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Admin do moodboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --fundo: #f3eee3; --texto: #1c1a17; --suave: #7d7466; --cartao: #fbf8f2;
+      --linha: #e2dacb; --destaque: #c8352b; --ok: #3d7a4f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fundo: #14130f; --texto: #f1ebdf; --suave: #9a9182; --cartao: #1d1b17;
+        --linha: #2e2a24; --destaque: #e8584a; --ok: #6fbf86;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body { background: var(--fundo); color: var(--texto); font: 15px/1.5 "Inter", system-ui, sans-serif; min-height: 100vh; }
+    [hidden] { display: none !important; }
+    h1, h2 { font-family: "Fraunces", serif; font-weight: 300; letter-spacing: -.01em; }
+    h1 em, h2 em { color: var(--destaque); }
+    button, input { font: inherit; color: inherit; }
+    a { color: inherit; }
+
+    .botao {
+      border: 1px solid color-mix(in srgb, var(--texto) 22%, transparent); background: transparent;
+      padding: 8px 14px; border-radius: 999px; cursor: pointer; font-weight: 500; font-size: 14px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+    }
+    .botao:hover { background: var(--texto); color: var(--fundo); }
+    .botao--forte { background: var(--destaque); border-color: var(--destaque); color: #fff; }
+    .botao--forte:hover { background: var(--texto); border-color: var(--texto); }
+    .botao:disabled { opacity: .45; cursor: default; pointer-events: none; }
+    .icone { border: 0; background: none; cursor: pointer; width: 34px; height: 34px; border-radius: 8px; font-size: 16px; color: var(--suave); }
+    .icone:hover { background: var(--linha); color: var(--texto); }
+
+    /* Login */
+    .entrada { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+    .entrada__cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 40px 32px; max-width: 400px; width: 100%; text-align: center; }
+    .entrada h1 { font-size: 40px; line-height: 1; margin-bottom: 12px; }
+    .entrada p { color: var(--suave); margin-bottom: 24px; }
+    .erro { background: color-mix(in srgb, var(--destaque) 12%, transparent); color: var(--destaque); border-radius: 10px; padding: 10px 12px; margin-bottom: 20px; font-size: 14px; }
+
+    /* Layout */
+    .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 20px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--linha); }
+    .topo h1 { font-size: 28px; }
+    .topo__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .usuario { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 14px; margin-right: 4px; }
+    .usuario img { width: 26px; height: 26px; border-radius: 50%; }
+    main { max-width: 980px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 40px) 140px; display: grid; gap: 40px; }
+    section h2 { font-size: 26px; margin-bottom: 4px; }
+    .dica { color: var(--suave); font-size: 14px; margin-bottom: 16px; }
+
+    /* Upload */
+    .soltar {
+      display: block; border: 1.5px dashed color-mix(in srgb, var(--texto) 25%, transparent); border-radius: 14px; background: var(--cartao);
+      padding: 36px 16px; text-align: center; cursor: pointer; transition: border-color .2s, background .2s;
+    }
+    .soltar:hover, .soltar.ativo { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 6%, var(--cartao)); }
+    .soltar strong { display: block; font-size: 16px; margin-bottom: 4px; }
+    .soltar span { color: var(--suave); font-size: 14px; }
+    .categorias { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; align-items: center; }
+    .categorias small { color: var(--suave); margin-right: 4px; }
+    .chip { border: 1px solid var(--linha); background: var(--cartao); border-radius: 999px; padding: 2px 10px; font-size: 13px; cursor: pointer; }
+    .chip:hover { border-color: var(--destaque); color: var(--destaque); }
+
+    /* Lista de imagens */
+    .lista__barra { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
+    .busca { border: 1px solid var(--linha); background: var(--cartao); border-radius: 999px; padding: 8px 14px; min-width: 220px; flex: 0 1 300px; }
+    .lista { display: grid; gap: 8px; }
+    .linha {
+      display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center;
+      background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 8px 8px 8px 8px;
+    }
+    .linha img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: var(--linha); display: block; }
+    .linha__meio { min-width: 0; display: grid; gap: 4px; }
+    .linha__nome { font-size: 12px; color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .linha input { width: 100%; border: 1px solid transparent; background: transparent; border-radius: 8px; padding: 6px 8px; margin-left: -8px; }
+    .linha input:hover { border-color: var(--linha); }
+    .linha input:focus { outline: none; border-color: var(--destaque); background: var(--fundo); }
+    .linha__acoes { display: flex; gap: 2px; }
+    .selo { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #fff; background: var(--ok); border-radius: 4px; padding: 1px 6px; margin-right: 6px; }
+    .linha.removida { opacity: .5; }
+    .linha.removida img { filter: grayscale(1); }
+    .linha.removida .linha__nome { text-decoration: line-through; }
+    .vazio { color: var(--suave); text-align: center; padding: 24px; }
+
+    /* Textos */
+    .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 20px; }
+    .campo { display: grid; gap: 6px; }
+    .campo--largo { grid-column: 1 / -1; }
+    .campo label { font-size: 13px; font-weight: 600; }
+    .campo small { color: var(--suave); font-size: 12px; }
+    .campo input { border: 1px solid var(--linha); background: var(--fundo); border-radius: 10px; padding: 9px 12px; }
+    .campo input:focus { outline: none; border-color: var(--destaque); }
+
+    /* Barra de salvar */
+    .salvar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+      background: color-mix(in srgb, var(--fundo) 92%, transparent); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--linha); padding: 14px clamp(16px, 4vw, 40px);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .salvar__status { font-size: 14px; color: var(--suave); }
+    .salvar__status.pendente { color: var(--texto); font-weight: 500; }
+    .salvar__status.ok { color: var(--ok); font-weight: 500; }
+    .salvar__status.falha { color: var(--destaque); font-weight: 500; }
+
+    .carregando { min-height: 100vh; display: grid; place-items: center; color: var(--suave); }
+
+    @media (max-width: 640px) {
+      .campos { grid-template-columns: 1fr; }
+      .linha { grid-template-columns: 56px 1fr; }
+      .linha img { width: 56px; height: 56px; }
+      .linha__acoes { grid-column: 1 / -1; justify-content: flex-end; }
+      .busca { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="carregando" id="tela-carregando">Carregando…</div>
+
+  <!-- Login -->
+  <div class="entrada" id="tela-login" hidden>
+    <div class="entrada__cartao">
+      <h1>Mood<em>board</em></h1>
+      <p>Área de administração. Entre com a sua conta do GitHub para adicionar imagens e editar os textos.</p>
+      <div class="erro" id="login-erro" hidden></div>
+      <a class="botao botao--forte" href="/api/login">Entrar com GitHub</a>
+    </div>
+  </div>
+
+  <!-- Painel -->
+  <div id="tela-painel" hidden>
+    <header class="topo">
+      <h1>Admin <em>moodboard</em></h1>
+      <div class="topo__acoes">
+        <span class="usuario"><img id="avatar" alt="" onerror="this.hidden=true" /><span id="login"></span></span>
+        <a class="botao" href="/" target="_blank" rel="noopener">Ver site ↗</a>
+        <a class="botao" href="/api/logout">Sair</a>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2>Adicionar imagens</h2>
+        <p class="dica">Arraste fotos para cá ou clique para escolher. Elas são reduzidas automaticamente para no máximo 1600 px e entram no topo do mural.</p>
+        <label class="soltar" id="soltar">
+          <strong>Solte as imagens aqui</strong>
+          <span>ou clique para escolher (JPG, PNG, WEBP ou GIF)</span>
+          <input type="file" id="arquivo" accept="image/*" multiple hidden />
+        </label>
+        <div class="categorias" id="categorias"></div>
+      </section>
+
+      <section>
+        <div class="lista__barra">
+          <div>
+            <h2>Imagens <span id="total" class="dica"></span></h2>
+            <p class="dica" style="margin:0">Categorias são opcionais e viram os filtros do site. Separe por vírgula.</p>
+          </div>
+          <input class="busca" id="busca" type="search" placeholder="Buscar por nome ou categoria" />
+        </div>
+        <div class="lista" id="lista"></div>
+      </section>
+
+      <section>
+        <h2>Textos do site</h2>
+        <p class="dica">Tudo o que aparece escrito na página inicial.</p>
+        <div class="campos" id="campos"></div>
+      </section>
+    </main>
+
+    <div class="salvar">
+      <span class="salvar__status" id="status">Nenhuma alteração</span>
+      <button class="botao botao--forte" id="btn-salvar" disabled>Salvar e publicar</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const CAMPOS = [
+    ["titulo", "Título", "As palavras depois da primeira aparecem em destaque, em itálico."],
+    ["subtitulo", "Subtítulo", ""],
+    ["descricao", "Descrição para buscadores", "Aparece no Google e quando o link é compartilhado.", true],
+    ["botaoEmbaralhar", "Botão de embaralhar", ""],
+    ["botaoGrade", "Botão de grade", ""],
+    ["botaoTema", "Botão de tema", ""],
+    ["filtroTodas", "Filtro que mostra tudo", ""],
+    ["contador", "Contador de imagens", "Use {n} onde deve aparecer o número."],
+    ["rodape", "Texto do rodapé", "Opcional. Aparece no fim da página.", true],
+  ];
+  const CABECALHO = `/* =========================================================
+   CONFIGURAÇÃO DO MOODBOARD
+   O jeito mais fácil de editar é pela área /admin do site.
+   Se editar à mão, mantenha o formato JSON: aspas duplas em
+   tudo e vírgula entre os itens (mas não depois do último).
+   ========================================================= */
+`;
+
+  const $ = (id) => document.getElementById(id);
+  let eu = null;            // { login, avatar, repo, branch }
+  let dados = null;         // { textos, imagens }
+  let original = "";        // JSON salvo, para saber se há mudanças
+  let headCarregado = null; // commit em que os dados foram lidos
+  let salvando = false;
+
+  // ---------- API ----------
+  async function gh(caminho, metodo = "GET", corpo) {
+    const r = await fetch(`/api/github?path=${encodeURIComponent(caminho)}`, {
+      method: metodo,
+      headers: corpo ? { "Content-Type": "application/json" } : {},
+      body: corpo ? JSON.stringify(corpo) : undefined,
+    });
+    if (r.status === 401) { mostrar("login"); throw new Error("Sessão expirada. Entre novamente."); }
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(json.message || json.erro || `Erro ${r.status}`);
+    return json;
+  }
+  const b64ParaTexto = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+  function lerFotosJs(texto) {
+    const json = JSON.parse(texto.slice(texto.indexOf("{"), texto.lastIndexOf("}") + 1));
+    json.textos = json.textos || {};
+    json.imagens = (json.imagens || []).map((i) => ({ src: i.src, tags: Array.isArray(i.tags) ? i.tags : [] }));
+    return json;
+  }
+  function gerarFotosJs() {
+    const imagens = dados.imagens.filter((i) => !i.removida).map((i) => {
+      const o = { src: i.src };
+      if (i.tags.length) o.tags = i.tags;
+      return "    " + JSON.stringify(o);
+    });
+    return CABECALHO + "window.MOODBOARD = {\n  \"textos\": " +
+      JSON.stringify(dados.textos, null, 2).replace(/\n/g, "\n  ") +
+      ",\n  \"imagens\": [\n" + imagens.join(",\n") + "\n  ]\n};\n";
+  }
+
+  // ---------- Telas ----------
+  function mostrar(qual) {
+    $("tela-carregando").hidden = qual !== "carregando";
+    $("tela-login").hidden = qual !== "login";
+    $("tela-painel").hidden = qual !== "painel";
+  }
+
+  async function iniciar() {
+    const erro = new URLSearchParams(location.search).get("erro");
+    if (erro) {
+      const msg = { negado: "Esta conta do GitHub não tem permissão para acessar o admin.", sessao: "A sessão expirou. Tente entrar de novo.", github: "Não foi possível falar com o GitHub. Tente de novo." }[erro];
+      $("login-erro").textContent = msg || "Não foi possível entrar.";
+      $("login-erro").hidden = false;
+      history.replaceState(null, "", location.pathname);
+    }
+    const r = await fetch("/api/me").catch(() => null);
+    if (!r || !r.ok) return mostrar("login");
+    eu = await r.json();
+    if (eu.avatar) $("avatar").src = eu.avatar; else $("avatar").hidden = true; $("login").textContent = eu.login;
+    try {
+      await carregar();
+      mostrar("painel");
+    } catch (e) {
+      mostrar("painel");
+      status(`Erro ao carregar: ${e.message}`, "falha");
+    }
+  }
+
+  async function carregar() {
+    const ref = await gh(`git/ref/heads/${eu.branch}`);
+    headCarregado = ref.object.sha;
+    const arq = await gh(`contents/fotos.js?ref=${headCarregado}`);
+    dados = lerFotosJs(b64ParaTexto(arq.content));
+    original = serializar();
+    montarCampos(); montarLista(); atualizar();
+  }
+
+  // ---------- Textos ----------
+  function montarCampos() {
+    const caixa = $("campos"); caixa.textContent = "";
+    CAMPOS.forEach(([chave, rotulo, dica, largo]) => {
+      const campo = document.createElement("div");
+      campo.className = "campo" + (largo ? " campo--largo" : "");
+      const id = "t-" + chave;
+      const label = document.createElement("label"); label.htmlFor = id; label.textContent = rotulo;
+      const input = document.createElement("input"); input.id = id; input.value = dados.textos[chave] || "";
+      input.addEventListener("input", () => { dados.textos[chave] = input.value; atualizar(); });
+      campo.append(label, input);
+      if (dica) { const s = document.createElement("small"); s.textContent = dica; campo.append(s); }
+      caixa.append(campo);
+    });
+  }
+
+  // ---------- Lista ----------
+  const nomeArquivo = (src) => src.split("/").pop();
+  const urlMiniatura = (img) => img.previa || (/^https?:/.test(img.src) ? img.src : "/" + img.src);
+  const lerTags = (texto) => [...new Set(texto.split(",").map((t) => t.trim().toLowerCase().replace(/\s+/g, "-")).filter(Boolean))];
+
+  function montarLista() {
+    const lista = $("lista"); lista.textContent = "";
+    const termo = $("busca").value.trim().toLowerCase();
+    const visiveis = dados.imagens.filter((i) => !termo || i.src.toLowerCase().includes(termo) || i.tags.some((t) => t.includes(termo)));
+    if (!visiveis.length) {
+      const p = document.createElement("p"); p.className = "vazio";
+      p.textContent = termo ? "Nenhuma imagem encontrada." : "Nenhuma imagem ainda.";
+      lista.append(p);
+    }
+    visiveis.forEach((img) => {
+      const i = dados.imagens.indexOf(img);
+      const linha = document.createElement("div");
+      linha.className = "linha" + (img.removida ? " removida" : "");
+
+      const mini = document.createElement("img"); mini.src = urlMiniatura(img); mini.alt = ""; mini.loading = "lazy";
+
+      const meio = document.createElement("div"); meio.className = "linha__meio";
+      const nome = document.createElement("div"); nome.className = "linha__nome";
+      if (img.nova) { const selo = document.createElement("span"); selo.className = "selo"; selo.textContent = "nova"; nome.append(selo); }
+      nome.append(nomeArquivo(img.src));
+      const tags = document.createElement("input");
+      tags.value = img.tags.join(", "); tags.placeholder = "Categorias (opcional): ex. frases, leitores";
+      tags.setAttribute("aria-label", "Categorias de " + nomeArquivo(img.src));
+      tags.disabled = !!img.removida;
+      tags.addEventListener("input", () => { img.tags = lerTags(tags.value); atualizar(false); });
+      tags.addEventListener("change", () => { tags.value = img.tags.join(", "); montarCategorias(); });
+      meio.append(nome, tags);
+
+      const acoes = document.createElement("div"); acoes.className = "linha__acoes";
+      const botao = (txt, titulo, fn, desativado) => {
+        const b = document.createElement("button"); b.className = "icone"; b.textContent = txt;
+        b.title = titulo; b.setAttribute("aria-label", titulo); b.disabled = !!desativado; b.onclick = fn;
+        acoes.append(b);
+      };
+      botao("↑", "Mover para cima", () => mover(i, -1), termo || i === 0 || img.removida);
+      botao("↓", "Mover para baixo", () => mover(i, 1), termo || i === dados.imagens.length - 1 || img.removida);
+      if (img.removida) botao("↺", "Desfazer remoção", () => { img.removida = false; montarLista(); atualizar(); });
+      else botao("✕", "Remover imagem", () => {
+        if (img.nova) dados.imagens.splice(i, 1); else img.removida = true;
+        montarLista(); atualizar();
+      });
+
+      linha.append(mini, meio, acoes);
+      lista.append(linha);
+    });
+  }
+
+  function mover(i, passo) {
+    const j = i + passo;
+    if (j < 0 || j >= dados.imagens.length) return;
+    [dados.imagens[i], dados.imagens[j]] = [dados.imagens[j], dados.imagens[i]];
+    montarLista(); atualizar();
+  }
+
+  function montarCategorias() {
+    const caixa = $("categorias"); caixa.textContent = "";
+    const todas = [...new Set(dados.imagens.filter((i) => !i.removida).flatMap((i) => i.tags))].sort();
+    if (!todas.length) return;
+    const s = document.createElement("small"); s.textContent = "Categorias em uso:"; caixa.append(s);
+    todas.forEach((t) => {
+      const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.textContent = t;
+      b.title = "Filtrar a lista por esta categoria";
+      b.onclick = () => { $("busca").value = t; montarLista(); $("lista").scrollIntoView({ behavior: "smooth", block: "start" }); };
+      caixa.append(b);
+    });
+  }
+
+  $("busca").addEventListener("input", montarLista);
+
+  // ---------- Upload ----------
+  const slug = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "imagem";
+
+  function nomeUnico(base, ext, pendentes = []) {
+    const usados = new Set([...dados.imagens, ...pendentes].map((i) => nomeArquivo(i.src)));
+    let nome = `${base}.${ext}`, n = 2;
+    while (usados.has(nome)) nome = `${base}-${n++}.${ext}`;
+    return nome;
+  }
+
+  async function otimizar(arquivo) {
+    if (arquivo.type === "image/gif") return arquivo; // mantém a animação
+    const bmp = await createImageBitmap(arquivo);
+    const escala = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * escala); c.height = Math.round(bmp.height * escala);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.82));
+  }
+
+  async function adicionar(arquivos) {
+    const imagens = [...arquivos].filter((a) => a.type.startsWith("image/"));
+    if (!imagens.length) return;
+    status("Preparando imagens…", "pendente");
+    $("btn-salvar").disabled = true;
+    const novas = [];
+    for (const arq of imagens) {
+      try {
+        const blob = await otimizar(arq);
+        if (blob.size > 3.5 * 1024 * 1024) { alert(`"${arq.name}" ficou grande demais (máx. 3,5 MB). Tente uma versão menor.`); continue; }
+        const ext = arq.type === "image/gif" ? "gif" : "jpg";
+        const nome = nomeUnico(slug(arq.name.replace(/\.[^.]+$/, "")), ext, novas);
+        const img = { src: `imagens/${nome}`, tags: [], nova: true, blob, previa: URL.createObjectURL(blob) };
+        novas.push(img);
+      } catch (e) {
+        alert(`Não foi possível ler "${arq.name}".`);
+      }
+    }
+    dados.imagens.unshift(...novas);
+    $("busca").value = "";
+    montarLista(); atualizar();
+  }
+
+  const zona = $("soltar");
+  $("arquivo").addEventListener("change", (e) => { adicionar(e.target.files); e.target.value = ""; });
+  ["dragenter", "dragover"].forEach((ev) => zona.addEventListener(ev, (e) => { e.preventDefault(); zona.classList.add("ativo"); }));
+  ["dragleave", "drop"].forEach((ev) => zona.addEventListener(ev, (e) => { e.preventDefault(); zona.classList.remove("ativo"); }));
+  zona.addEventListener("drop", (e) => adicionar(e.dataTransfer.files));
+
+  // ---------- Estado ----------
+  const serializar = () => JSON.stringify({ textos: dados.textos, imagens: dados.imagens.filter((i) => !i.removida).map((i) => ({ src: i.src, tags: i.tags })) });
+
+  function contarMudancas() {
+    if (!dados) return 0;
+    const atual = serializar();
+    const novas = dados.imagens.filter((i) => i.nova).length;
+    const removidas = dados.imagens.filter((i) => i.removida).length;
+    return atual === original ? 0 : Math.max(1, novas + removidas);
+  }
+
+  function status(texto, tipo = "") {
+    $("status").textContent = texto;
+    $("status").className = "salvar__status" + (tipo ? " " + tipo : "");
+  }
+
+  function atualizar(recontarCategorias = true) {
+    const ativas = dados.imagens.filter((i) => !i.removida).length;
+    $("total").textContent = `(${ativas})`;
+    if (recontarCategorias) montarCategorias();
+    if (salvando) return;
+    const n = contarMudancas();
+    $("btn-salvar").disabled = n === 0;
+    if (n === 0) status("Nenhuma alteração");
+    else {
+      const novas = dados.imagens.filter((i) => i.nova).length;
+      const rem = dados.imagens.filter((i) => i.removida).length;
+      const partes = [];
+      if (novas) partes.push(`${novas} ${novas === 1 ? "imagem nova" : "imagens novas"}`);
+      if (rem) partes.push(`${rem} ${rem === 1 ? "removida" : "removidas"}`);
+      status(partes.length ? `Alterações não salvas: ${partes.join(", ")}` : "Alterações não salvas", "pendente");
+    }
+  }
+
+  window.addEventListener("beforeunload", (e) => { if (salvando || contarMudancas()) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------- Salvar ----------
+  const blobParaB64 = (blob) => new Promise((ok, erro) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1]);
+    r.onerror = erro;
+    r.readAsDataURL(blob);
+  });
+
+  $("btn-salvar").addEventListener("click", async () => {
+    salvando = true;
+    $("btn-salvar").disabled = true;
+    try {
+      const ref = await gh(`git/ref/heads/${eu.branch}`);
+      if (ref.object.sha !== headCarregado) {
+        throw new Error("O site foi alterado em outro lugar depois que você abriu esta página. Recarregue a página e refaça as mudanças.");
+      }
+      const commit = await gh(`git/commits/${headCarregado}`);
+      const arvore = [];
+
+      const novas = dados.imagens.filter((i) => i.nova && !i.removida);
+      for (let k = 0; k < novas.length; k++) {
+        status(`Enviando imagem ${k + 1} de ${novas.length}…`, "pendente");
+        const blob = await gh("git/blobs", "POST", { content: await blobParaB64(novas[k].blob), encoding: "base64" });
+        arvore.push({ path: novas[k].src, mode: "100644", type: "blob", sha: blob.sha });
+      }
+
+      status("Publicando…", "pendente");
+      const restantes = new Set(dados.imagens.filter((i) => !i.removida).map((i) => i.src));
+      dados.imagens.filter((i) => i.removida && !i.nova && i.src.startsWith("imagens/") && !restantes.has(i.src))
+        .forEach((i) => arvore.push({ path: i.src, mode: "100644", type: "blob", sha: null }));
+
+      const fotos = await gh("git/blobs", "POST", { content: gerarFotosJs(), encoding: "utf-8" });
+      arvore.push({ path: "fotos.js", mode: "100644", type: "blob", sha: fotos.sha });
+
+      const novaArvore = await gh("git/trees", "POST", { base_tree: commit.tree.sha, tree: arvore });
+      const partes = [];
+      if (novas.length) partes.push(`${novas.length} ${novas.length === 1 ? "imagem nova" : "imagens novas"}`);
+      const nRem = arvore.filter((a) => a.sha === null).length;
+      if (nRem) partes.push(`${nRem} ${nRem === 1 ? "removida" : "removidas"}`);
+      const mensagem = "Admin: " + (partes.length ? partes.join(", ") : "textos e categorias atualizados");
+      const novoCommit = await gh("git/commits", "POST", { message: mensagem, tree: novaArvore.sha, parents: [headCarregado] });
+      await gh(`git/refs/heads/${eu.branch}`, "PATCH", { sha: novoCommit.sha });
+
+      // Estado salvo vira o novo ponto de partida
+      headCarregado = novoCommit.sha;
+      dados.imagens = dados.imagens.filter((i) => !i.removida);
+      dados.imagens.forEach((i) => { delete i.nova; delete i.blob; });
+      original = serializar();
+      salvando = false;
+      montarLista(); atualizar();
+      status("Publicado! O site atualiza em cerca de 1 minuto.", "ok");
+    } catch (e) {
+      salvando = false;
+      atualizar();
+      status(e.message, "falha");
+      $("btn-salvar").disabled = contarMudancas() === 0;
+    }
+  });
+
+  iniciar();
+})();
+</script>
+</body>
+</html>
